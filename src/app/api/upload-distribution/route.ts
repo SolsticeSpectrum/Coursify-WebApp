@@ -40,6 +40,10 @@ function safeUploadFileName(name: string): string {
   return cleaned || "upload.pdf";
 }
 
+function hasPdfFileType(file: File): boolean {
+  return file.type === "application/pdf" || file.name.trim().toLowerCase().endsWith(".pdf");
+}
+
 export async function POST(request: NextRequest) {
   const auth = await getAuthenticatedSupabaseFromRequest(request);
   if (!auth.ok && auth.reason === "server_configuration") {
@@ -108,7 +112,7 @@ export async function POST(request: NextRequest) {
   const safeFileName = safeUploadFileName(file.name);
 
   // 3. Validate file type and size
-  if (file.type !== "application/pdf") {
+  if (!hasPdfFileType(file)) {
     return NextResponse.json({ success: false, errors: ["File must be a PDF."] }, { status: 400 });
   }
 

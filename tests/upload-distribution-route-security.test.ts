@@ -43,6 +43,12 @@ function pdfRequest(): NextRequest {
   return formRequest(formData)
 }
 
+function pdfRequestWithoutMime(): NextRequest {
+  const formData = new FormData()
+  formData.set("file", new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], "grades.pdf", { type: "" }))
+  return formRequest(formData)
+}
+
 function createQuery(table: string, result: DbResult, calls: UploadCall[]) {
   const query = {
     eq: vi.fn((...args: unknown[]) => {
@@ -230,6 +236,23 @@ describe("upload distribution route request validation", () => {
       expect.objectContaining({ course_id: "course-2", term: "F25" }),
     ])] })
     expect(redisDelPattern).toHaveBeenCalledWith("courses:*")
+  })
+
+  it("accepts a valid PDF file when the browser omits the MIME type", async () => {
+    const { supabase } = createSupabase()
+    authenticate.mockResolvedValueOnce({
+      ok: true,
+      user: { id: "user-1", email: "ada@queensu.ca" },
+      supabase,
+    })
+
+    const response = await POST(pdfRequestWithoutMime())
+    const data = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(data.success).toBe(true)
+    expect(data.inserted).toBe(2)
+    expect(extractTextFromPdf).toHaveBeenCalled()
   })
 
   it("returns the confirmed duplicate response and records the duplicate audit row", async () => {
