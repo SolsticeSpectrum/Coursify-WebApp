@@ -27,4 +27,11 @@ describe("parseCourseRows — is_full_year_part_b", () => {
     expect(rows[0].course_code).toBe("MATH 121")
     expect(rows[0].is_full_year_part_b).toBe(false)
   })
+
+  it("preserves non A/B trailing letters in course codes", () => {
+    const rows = parseCourseRows(HEADER + makeLine("CISC 123C", "Special Topics"))
+    expect(rows).toHaveLength(1)
+    expect(rows[0].course_code).toBe("CISC 123C")
+    expect(rows[0].is_full_year_part_b).toBe(false)
+  })
 })
