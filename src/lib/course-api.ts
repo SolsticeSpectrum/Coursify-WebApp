@@ -30,14 +30,23 @@ function emptyPaginatedComments(): PaginatedCommentsResult {
   }
 }
 
+function emptyCoursePage(): CoursePageResult {
+  return { courses: [], total: 0, page: 1, totalPages: 0 }
+}
+
 export async function fetchCoursesPage(params: CoursePageParams): Promise<CoursePageResult> {
-  const searchParams = serializeCoursePageParams(params)
-  const res = await fetch(`/api/courses?${searchParams.toString()}`)
-  if (!res.ok) {
-    console.error("Failed to fetch courses page:", res.statusText)
-    return { courses: [], total: 0, page: 1, totalPages: 0 }
+  try {
+    const searchParams = serializeCoursePageParams(params)
+    const res = await fetch(`/api/courses?${searchParams.toString()}`)
+    if (!res.ok) {
+      console.error("Failed to fetch courses page:", res.statusText)
+      return emptyCoursePage()
+    }
+    return res.json()
+  } catch (error) {
+    console.error("Error in fetchCoursesPage:", error)
+    return emptyCoursePage()
   }
-  return res.json()
 }
 
 export async function fetchDepartments(): Promise<string[]> {
